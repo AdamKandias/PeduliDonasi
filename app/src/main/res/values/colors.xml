@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="green_active">#4CAF50</color>
+    <color name="grey_inactive">#757575</color>
+    
+    <!-- Primary Colors -->
+    <color name="primary">#FFE51255</color>
+    <color name="primary_dark">#B61516</color>
+    <color name="primary_light">#FF6B8C</color>
+    
+    <!-- Background Colors -->
+    <color name="background_light">#F5F5F5</color>
+    <color name="background_white">#FFFFFF</color>
+    
+    <!-- Text Colors -->
+    <color name="text_primary">#212121</color>
+    <color name="text_secondary">#757575</color>
+    
+    <!-- Status Colors -->
+    <color name="success_color">#4CAF50</color>
+    <color name="warning_color">#FF9800</color>
+    <color name="error_color">#F44336</color>
+    
+    <!-- Divider -->
+    <color name="divider">#E0E0E0</color>
+</resources>
