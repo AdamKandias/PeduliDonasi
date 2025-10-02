@@ -15,6 +15,8 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.midtrans.sdk.corekit.core.MidtransSDK;
+
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -128,7 +130,8 @@ public class FormDonasiActivity extends AppCompatActivity {
         // Call API to create donation
         ApiService apiService = ApiClient.getApiService();
         Call<DonasiResponse> call = apiService.createDonasi("Bearer " + token, donasiRequest);
-        
+
+
         call.enqueue(new Callback<DonasiResponse>() {
             @Override
             public void onResponse(Call<DonasiResponse> call, Response<DonasiResponse> response) {
@@ -138,22 +141,13 @@ public class FormDonasiActivity extends AppCompatActivity {
                 if (response.isSuccessful() && response.body() != null) {
                     DonasiResponse donasiResponse = response.body();
                     if (donasiResponse.isSuccess()) {
-                        showSuccessDialog(jumlah, pesan, donasiResponse.getOrderId(), donasiResponse.getPaymentInstructions());
+                        String snapToken = donasiResponse.getSnapToken(); // field baru di DonasiResponse
+                        MidtransSDK.getInstance().startPaymentUiFlow(FormDonasiActivity.this, snapToken);
                     } else {
                         Toast.makeText(FormDonasiActivity.this, donasiResponse.getMessage(), Toast.LENGTH_SHORT).show();
-                        Log.e("FormDonasi", "API responded but success=false: " + donasiResponse.getMessage());
                     }
                 } else {
-                    String errorBody = "";
-                    try {
-                        if (response.errorBody() != null) {
-                            errorBody = response.errorBody().string();
-                        }
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
                     Toast.makeText(FormDonasiActivity.this, "Gagal membuat donasi", Toast.LENGTH_SHORT).show();
-                    Log.e("FormDonasi", "Response not successful. Code: " + response.code() + ", message: " + response.message() + ", errorBody: " + errorBody);
                 }
             }
 
@@ -165,10 +159,18 @@ public class FormDonasiActivity extends AppCompatActivity {
             }
         });
     }
-    
-    private void showSuccessDialog(double jumlah, String pesan, String orderId, Object paymentInstructions) {
+
+    private void showSuccessDialog(double jumlah, String pesan, String orderId, PaymentInstructions paymentInstructions) {
         String metodePembayaran = getSelectedPaymentMethod();
-        
+
+        // Format instruksi pembayaran jadi bullet list
+        StringBuilder sb = new StringBuilder();
+        if (paymentInstructions != null && paymentInstructions.getInstructions() != null) {
+            for (String step : paymentInstructions.getInstructions()) {
+                sb.append("• ").append(step).append("\n");
+            }
+        }
+
         android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(this);
         builder.setTitle("Donasi Berhasil Dibuat!")
                 .setMessage("Terima kasih atas donasi Anda!\n\n" +
@@ -176,7 +178,8 @@ public class FormDonasiActivity extends AppCompatActivity {
                         "Metode: " + metodePembayaran + "\n" +
                         "Order ID: " + orderId + "\n" +
                         "Pesan: " + (pesan.isEmpty() ? "-" : pesan) + "\n\n" +
-                        "Silakan lakukan pembayaran sesuai instruksi yang diberikan.")
+                        "Instruksi Pembayaran:\n" + sb.toString()
+                )
                 .setPositiveButton("OK", (dialog, which) -> {
                     // Kembali ke halaman sebelumnya
                     finish();
@@ -184,7 +187,8 @@ public class FormDonasiActivity extends AppCompatActivity {
                 .setCancelable(false)
                 .show();
     }
-    
+
+
     private String formatCurrency(double amount) {
         java.text.DecimalFormat formatter = new java.text.DecimalFormat("#,###");
         return formatter.format(amount);

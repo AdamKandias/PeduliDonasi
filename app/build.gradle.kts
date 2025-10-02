@@ -60,4 +60,5 @@ dependencies {
     
     // Image Loading
     implementation("com.github.bumptech.glide:glide:4.15.1")
+    implementation("com.midtrans:uikit:1.32.0")
 }

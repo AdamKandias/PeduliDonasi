@@ -30,20 +30,29 @@ public interface ApiService {
     
     @GET("api/auth/me")
     Call<UserResponse> getMe(@Header("Authorization") String token);
-    
+
     // Donasi endpoints
     @GET("api/donasi/riwayat")
     Call<List<Donasi>> getRiwayatDonasi(@Header("Authorization") String token);
-    
+
     @POST("api/donasi/create")
-    Call<DonasiResponse> createDonasi(@Header("Authorization") String token, @Body DonasiRequest request);
-    
+    Call<DonasiResponse> createDonasi(   // <-- diganti ke DonasiResponse
+                                         @Header("Authorization") String token,
+                                         @Body DonasiRequest request
+    );
+
     @GET("api/donasi/status/{orderId}")
-    Call<DonasiStatusResponse> getDonasiStatus(@Header("Authorization") String token, @Path("orderId") String orderId);
-    
+    Call<DonasiStatusResponse> getDonasiStatus(
+            @Header("Authorization") String token,
+            @Path("orderId") String orderId
+    );
+
     @POST("api/donasi/confirm-payment")
-    Call<DonasiStatusResponse> confirmPayment(@Header("Authorization") String token, @Body ConfirmPaymentRequest request);
-    
+    Call<DonasiStatusResponse> confirmPayment(
+            @Header("Authorization") String token,
+            @Body ConfirmPaymentRequest request
+    );
+
     // User endpoints
     @GET("api/user/saldo")
     Call<SaldoResponse> getUserSaldo(@Header("Authorization") String token);
